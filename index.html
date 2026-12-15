@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cartão Fidelidade</title>
+  <meta name="description" content="Cartão fidelidade digital para pequenos negócios: carimbos, prêmios e histórico, funcionando offline.">
+  <meta name="theme-color" content="#6b1d45">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1s3.5 1 5 1zm0 0c1.5-3 5-3.5 5-1s-3.5 1-5 1z"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></g></symbol>
+  </svg>
+
+  <header class="topbar">
+    <h1 id="business-name">Açaí da Praia</h1>
+    <span class="offline-tag" id="offline-tag" hidden>Offline</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab" data-view="card" aria-selected="true">Meu cartão</button>
+    <button role="tab" class="tab" data-view="counter" aria-selected="false">Balcão</button>
+    <button role="tab" class="tab" data-view="settings" aria-selected="false">Ajustes</button>
+  </nav>
+
+  <main>
+    <!-- ============ CUSTOMER VIEW ============ -->
+    <section class="view" id="view-card">
+      <form class="lookup" id="card-form">
+        <label for="card-phone">Seu WhatsApp</label>
+        <div class="row">
+          <input id="card-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(84) 99999-0000" required>
+          <button class="btn primary" type="submit">Ver meu cartão</button>
+        </div>
+        <p class="error" id="card-error" role="alert"></p>
+      </form>
+      <div id="card-result"></div>
+    </section>
+
+    <!-- ============ COUNTER VIEW (staff) ============ -->
+    <section class="view" id="view-counter" hidden>
+      <div class="locked" data-lock>
+        <svg class="lock-icon"><use href="#i-lock"/></svg>
+        <p>Área da equipe. Digite o PIN para carimbar cartões.</p>
+        <form class="row pin-form">
+          <input type="password" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="PIN da equipe" required>
+          <button class="btn primary" type="submit">Entrar</button>
+        </form>
+        <p class="hint">PIN da demonstração: 1234</p>
+        <p class="error" role="alert"></p>
+      </div>
+
+      <div data-unlocked hidden>
+        <form class="lookup" id="counter-form">
+          <label for="counter-phone">WhatsApp do cliente</label>
+          <input id="counter-phone" type="tel" inputmode="tel" placeholder="(84) 99999-0000" required>
+          <label for="counter-name">Nome (para cliente novo)</label>
+          <input id="counter-name" type="text" autocomplete="off" placeholder="Opcional">
+          <button class="btn primary wide" type="submit">Abrir cartão</button>
+          <p class="error" id="counter-error" role="alert"></p>
+        </form>
+        <div id="counter-result"></div>
+
+        <div class="stats" id="stats"></div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS (staff) ============ -->
+    <section class="view" id="view-settings" hidden>
+      <div class="locked" data-lock>
+        <svg class="lock-icon"><use href="#i-lock"/></svg>
+        <p>Ajustes do programa de fidelidade. Digite o PIN.</p>
+        <form class="row pin-form">
+          <input type="password" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="PIN da equipe" required>
+          <button class="btn primary" type="submit">Entrar</button>
+        </form>
+        <p class="error" role="alert"></p>
+      </div>
+
+      <div data-unlocked hidden>
+        <form id="settings-form" class="settings">
+          <label for="s-name">Nome do negócio</label>
+          <input id="s-name" name="businessName" required>
+          <label for="s-stamps">Carimbos para ganhar o prêmio</label>
+          <input id="s-stamps" name="stampsNeeded" type="number" min="3" max="20" required>
+          <label for="s-reward">Prêmio</label>
+          <input id="s-reward" name="reward" required>
+          <label for="s-pin">PIN da equipe</label>
+          <input id="s-pin" name="staffPin" inputmode="numeric" maxlength="6" required>
+          <button class="btn primary wide" type="submit">Salvar ajustes</button>
+          <p class="error" id="settings-error" role="alert"></p>
+          <p class="ok" id="settings-ok" role="status"></p>
+        </form>
+
+        <div class="backup">
+          <h2>Backup</h2>
+          <p>Os dados ficam salvos neste aparelho. Baixe um backup de vez em quando.</p>
+          <div class="row">
+            <button class="btn" id="export-btn" type="button">Baixar backup</button>
+            <label class="btn" for="import-file">Restaurar backup</label>
+            <input id="import-file" type="file" accept="application/json" hidden>
+          </div>
+          <button class="btn ghost" id="lock-btn" type="button">Sair da área da equipe</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Demonstração com dados fictícios. Os dados ficam só neste aparelho.</footer>
+
+  <template id="card-template">
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-business"></p>
+          <p class="card-customer"></p>
+        </div>
+        <p class="card-count"></p>
+      </div>
+      <ol class="stamps"></ol>
+      <p class="card-reward"></p>
+    </article>
+  </template>
+
+  <script src="loyalty.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
